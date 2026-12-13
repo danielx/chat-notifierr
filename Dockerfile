@@ -1,14 +1,16 @@
-FROM python:3.13-slim-bookworm
+FROM golang:1.27-trixie AS build
 
-COPY requirements.txt requirements.txt
-RUN pip install --compile --no-cache-dir -r requirements.txt
+WORKDIR /src
+COPY go.mod ./
+RUN go mod download
 
-COPY app app
-COPY main.py main.py
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/chat-notifierr .
 
-RUN python -m compileall app main.py
+FROM gcr.io/distroless/static-debian13:nonroot
+
+COPY --from=build /out/chat-notifierr /chat-notifierr
 
 ENV PORT="8080"
-ENV WORKERS="1"
 
-ENTRYPOINT gunicorn main:app --workers=${WORKERS} --worker-class=uvicorn.workers.UvicornWorker --bind=0.0.0.0:${PORT}
+ENTRYPOINT ["/chat-notifierr"]
