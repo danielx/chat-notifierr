@@ -40,7 +40,8 @@ Sends notifications to Google Chat based on incoming webhooks from Sonarr & Rada
 | BASIC_AUTH_USERNAME  | TRUE     | The HTTP basic auth username required              |
 | BASIC_AUTH_PASSWORD  | TRUE     | The HTTP basic auth password required              |
 | CHAT_WEBHOOK_URL     | TRUE     | The webhook url for the webhook bot in Google Chat |
-| PORT                 | FALSE    | The port the server should listen on               |
+| PORT                 | FALSE    | The port the server should listen on (8080)        |
+| GOOGLE_CLOUD_PROJECT | FALSE    | Enables Google Cloud Logging JSON output and trace |
 
 The `CHAT_WEBHOOK_URL` is found after the Google Chat webhook is created when following these steps:
 https://developers.google.com/chat/how-tos/webhooks#create_a_webhook
@@ -94,3 +95,14 @@ In this example the `danielx/chat-notifierr` container runs in the same docker n
 my Sonarr server with its hostname configured to `chat-notifierr`.
 
 ![sonarr example](https://github.com/danielx/chat-notifierr/blob/main/example_sonarr.png?raw=true)
+
+# Development
+
+Requires Go 1.27+.
+
+```sh
+make test   # run tests
+make lint   # gofmt + go vet
+make        # run locally with variables from .development.env
+make build  # build the docker image
+```

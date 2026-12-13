@@ -2,32 +2,25 @@
 
 .PHONY: devserver
 devserver:
-	uvicorn main:app --reload --env-file .development.env
+	set -a && . ./.development.env && set +a && go run .
 
 .PHONY: fmt
 fmt:
-	black .
-	isort .
+	gofmt -w .
 
 .PHONY: lint
 lint:
-	black --check .
-	isort --check .
-	flake8 .
-	mypy .
+	test -z "$$(gofmt -l .)" || (gofmt -l . && exit 1)
+	go vet ./...
 
 .PHONY: test
 test:
-	pytest .
-
-.PHONY: requirements
-requirements:
-	pipenv requirements > requirements.txt
+	go test -race -cover ./...
 
 .PHONY: build
-build: requirements
+build:
 	docker build --pull --rm -f Dockerfile -t chat-notifierr:latest .
 
 .PHONY: run
 run:
-	docker run --rm -it -p 127.0.0.1:8000:8080 chat-notifierr:latest
+	docker run --rm -it --env-file .development.env -p 127.0.0.1:8000:8080 chat-notifierr:latest
